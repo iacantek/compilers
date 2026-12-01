@@ -1,7 +1,7 @@
 /****************************************************/
 /* File: symtab.h                                   */
-/* Symbol table interface for the TINY compiler     */
-/* (allows only one symbol table)                   */
+/* Symbol table interface for the C-Minus compiler  */
+/* (supports nested scopes and type information)    */
 /* Compiler Construction: Principles and Practice   */
 /* Kenneth C. Louden                                */
 /****************************************************/
@@ -11,22 +11,51 @@
 
 #include "globals.h"
 
-/* Procedure st_insert inserts line numbers and
- * memory locations into the symbol table
- * loc = memory location is inserted only the
- * first time, otherwise ignored
- */
-void st_insert( char * name, int lineno, int loc );
+#define SIZE 211
 
-/* Function st_lookup returns the memory 
- * location of a variable or -1 if not found
- */
-int st_lookup ( char * name );
+typedef enum { VarSym, FuncSym } SymbolKind;
 
-/* Procedure printSymTab prints a formatted 
- * listing of the symbol table contents 
- * to the listing file
- */
+typedef struct LineListRec
+   { int lineno;
+     struct LineListRec * next;
+   } * LineList;
+
+typedef struct ParamInfoRec
+   { char * name;
+     ExpType type;
+     struct ParamInfoRec * next;
+   } * ParamInfo;
+
+typedef struct BucketListRec
+   { char * name;
+     SymbolKind kind;
+     ExpType type;
+     LineList lines;
+     int memloc;
+     ParamInfo params;
+     int paramCount; /* 0 for void, -1 for undetermined/undeclared */
+     struct BucketListRec * next;
+   } * BucketList;
+
+typedef struct ScopeListRec
+   { char * name;
+     int nestedLevel;
+     int location;
+     BucketList hashTable[SIZE];
+     struct ScopeListRec * parent;
+     struct ScopeListRec * next;
+   } * ScopeList;
+
+ScopeList scope_create(const char * name, ScopeList parent);
+ScopeList scope_global(void);
+
+BucketList st_insert(ScopeList scope, const char * name, SymbolKind kind, ExpType type, int lineno);
+void st_add_lineno(BucketList l, int lineno);
+void st_add_param(BucketList funcSym, const char * paramName, ExpType paramType);
+
+BucketList st_lookup(ScopeList scope, const char * name);
+BucketList st_lookup_excluding_parent(ScopeList scope, const char * name);
+
 void printSymTab(FILE * listing);
 
 #endif

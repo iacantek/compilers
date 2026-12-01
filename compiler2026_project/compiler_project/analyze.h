@@ -1,6 +1,6 @@
 /****************************************************/
 /* File: analyze.h                                  */
-/* Semantic analyzer interface for TINY compiler    */
+/* Semantic analyzer interface for C-Minus compiler */
 /* Compiler Construction: Principles and Practice   */
 /* Kenneth C. Louden                                */
 /****************************************************/
@@ -10,12 +10,12 @@
 
 #include "globals.h"
 
-/* Function buildSymtab constructs the symbol 
+/* Function buildSymtab constructs the symbol
  * table by preorder traversal of the syntax tree
  */
 void buildSymtab(TreeNode *);
 
-/* Procedure typeCheck performs type checking 
+/* Procedure typeCheck performs type checking
  * by a postorder syntax tree traversal
  */
 void typeCheck(TreeNode *);

@@ -1,0 +1,94 @@
+/****************************************************/
+/* File: globals.h                                  */
+/* Yacc/Bison Version                               */
+/* Global types and vars for C-Minus compiler       */
+/* must come before other include files             */
+/* Compiler Construction: Principles and Practice   */
+/* Kenneth C. Louden                                */
+/****************************************************/
+
+#ifndef _GLOBALS_H_
+#define _GLOBALS_H_
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <ctype.h>
+#include <string.h>
+
+#ifndef YYPARSER
+
+/* the name of the following file may change */
+#include "y.tab.h"
+
+/* ENDFILE is implicitly defined by Yacc/Bison,
+ * and not included in the tab.h file
+ */
+#define ENDFILE 0
+
+#endif
+
+#ifndef FALSE
+#define FALSE 0
+#endif
+
+#ifndef TRUE
+#define TRUE 1
+#endif
+
+/* MAXRESERVED = the number of reserved words */
+#define MAXRESERVED 6
+
+/* Yacc/Bison generates its own integer values
+ * for tokens
+ */
+typedef int TokenType;
+
+extern FILE* source; /* source code text file */
+extern FILE* listing; /* listing output text file */
+extern FILE* code; /* code text file for TM simulator */
+
+extern int lineno; /* source line number for listing */
+
+/**************************************************/
+/***********   Syntax tree for parsing ************/
+/**************************************************/
+
+typedef enum {StmtK,ExpK,DeclK,ParamK,TypeK} NodeKind;
+typedef enum {CompK,IfK,WhileK,ReturnK} StmtKind;
+typedef enum {AssignK,OpK,ConstK,IdK,CallK} ExpKind;
+typedef enum {VarK,FuncK} DeclKind;
+typedef enum {VarParamK,VoidParamK} ParamKind;
+
+/* ExpType is used for type checking */
+typedef enum {Void,Integer,VoidArray,IntegerArray,Undetermined} ExpType;
+
+#define MAXCHILDREN 3
+
+struct ScopeListRec;
+
+typedef struct treeNode
+   { struct treeNode * child[MAXCHILDREN];
+     struct treeNode * sibling;
+     int lineno;
+     NodeKind nodekind;
+     union { StmtKind stmt; ExpKind exp; DeclKind decl; ParamKind param; } kind;
+     union { TokenType op;
+             int val;
+             char * name; } attr;
+     ExpType type; /* for type checking of exps and declarations */
+     struct ScopeListRec * scope; /* scope attached during semantic analysis */
+   } TreeNode;
+
+/**************************************************/
+/***********   Flags for tracing       ************/
+/**************************************************/
+
+extern int EchoSource;
+extern int TraceScan;
+extern int TraceParse;
+extern int TraceAnalyze;
+extern int TraceCode;
+
+/* Error = TRUE prevents further passes if an error occurs */
+extern int Error;
+#endif
