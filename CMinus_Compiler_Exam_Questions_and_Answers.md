@@ -674,7 +674,7 @@ Trace the states and transitions in `scan.c` starting from `START` for:
    - `INOVER` --(`*`, `save=FALSE`)--> `INCOMMENT`
    - `INCOMMENT` --(`a`, `save=FALSE`)--> `INCOMMENT`
    - `INCOMMENT` --(`*`, `save=FALSE`)--> `INCOMMENT_`
-   - `INCOMMENT_` --(`*`, `save=FALSE`)--> `INCOMMENT_` _(critical! staying in `INCOMMENT_` handles `**/`)_
+   - `INCOMMENT_` --(`*`, `save=FALSE`)--> `INCOMMENT_` _(critical! staying in `INCOMMENT_`handles`\*\*/`)\_
    - `INCOMMENT_` --(`/`, `save=FALSE`)--> `START`
 2. `/` followed by `x`:
    - `START` --(`/`)--> `INOVER`
